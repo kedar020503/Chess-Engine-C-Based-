@@ -185,3 +185,177 @@ typedef struct{
     player black[16];
     int turn;
 }game;
+
+int giveindex(player *cur){
+    return (cur->row * 8) + cur->column;
+}
+
+game newgame(){
+    game new;
+    int i = 0, k = 0;
+    new.mvno=0;
+for(int i=0;i<20000;i++){
+    new.pgn[i].to=-1;
+    new.pgn[i].from=-1;
+    new.pgn[i].flag=0;
+}
+
+    while (i < 2){
+        int j = 0;
+        while(j < 8){
+            new.white[j+k].column = j;
+            new.white[j+k].row = i;
+            new.white[j+k].clr = 1;
+            new.white[j+k].flag = 0;
+            j++;
+        }
+        i++;
+        k = 8;
+    }
+
+    i = 7;
+    k = 0;
+    while (i > 5){
+        int j = 0;
+        while(j < 8){
+            new.black[j+k].column = j;
+            new.black[j+k].row = i;
+            new.black[j+k].clr = 0;
+            new.black[j+k].flag = 0;
+            j++;
+        }
+        i--;
+        k = 8;
+    }
+
+    for(int j = 0; j < 64; j++){
+        new.board[j].color = -1;
+        new.board[j].goti = -1;
+    }
+
+    for(i = 0; i < 16; i++){
+        new.board[giveindex(&new.black[i])].color = 0;
+        new.board[giveindex(&new.black[i])].goti = i;
+        new.board[giveindex(&new.white[i])].color = 1;
+        new.board[giveindex(&new.white[i])].goti = i;
+    }
+    new.turn = 1;
+    return new;
+}
+
+void reset_game(game *new){
+        int i = 0, k = 0;
+    new->mvno=0;
+for(int i=0;i<20000;i++){
+    new->pgn[i].to=-1;
+    new->pgn[i].from=-1;
+    new->pgn[i].flag=0;
+}
+    while (i < 2){
+        int j = 0;
+        while(j < 8){
+            new->white[j+k].column = j;
+            new->white[j+k].row = i;
+            new->white[j+k].clr = 1;
+            new->white[j+k].flag = 0;
+            j++;
+        }
+        i++;
+        k = 8;
+    }
+    i = 7;
+    k = 0;
+    while (i > 5){
+        int j = 0;
+        while(j < 8){
+            new->black[j+k].column = j;
+            new->black[j+k].row = i;
+            new->black[j+k].clr = 0;
+            new->black[j+k].flag = 0;
+            j++;
+        }
+        i--;
+        k = 8;
+    }
+    for(int j = 0; j < 64; j++){
+        new->board[j].color = -1;
+        new->board[j].goti = -1;
+    }
+    for(i = 0; i < 16; i++){
+        new->board[giveindex(&new->black[i])].color = 0;
+        new->board[giveindex(&new->black[i])].goti = i;
+        new->board[giveindex(&new->white[i])].color = 1;
+        new->board[giveindex(&new->white[i])].goti = i;
+    }
+    new->turn = 1;
+}
+
+void printboard(game *new) {
+    char *pieces[2][16] = {
+        {"♜","♞","♝","♛","♚","♝","♞","♜", "♟︎","♟︎","♟︎","♟︎","♟︎","♟︎","♟︎","♟︎"},
+        {"♖","♘","♗","♕","♔","♗","♘","♖", "♙","♙","♙","♙","♙","♙","♙","♙"}
+    };
+
+    printf("\n    A   B   C   D   E   F   G   H\n");
+    printf("  +---+---+---+---+---+---+---+---+\n");
+
+    for(int i=0;i<2;i++){
+        for(int j=0;j<16;j++){
+            if(i==0){
+                if(new->black[j].flag==2){
+                    pieces[i][j]="♛";
+                }
+                else if(new->black[j].flag==3){
+                    pieces[i][j]="♜";
+                }
+                else if(new->black[j].flag==4){
+                    pieces[i][j]="♝";
+                }
+                else if(new->black[j].flag==5){
+                    pieces[i][j]="♞";
+                }
+            }
+            else{
+                if(new->white[j].flag==2){
+                    pieces[i][j]="♕";
+                }
+                else if(new->white[j].flag==3){
+                    pieces[i][j]="♖";
+                }
+                else if(new->white[j].flag==4){
+                    pieces[i][j]="♗";
+                }
+                else if(new->white[j].flag==5){
+                    pieces[i][j]="♘";
+                }
+            }
+        }
+    }
+
+    for (int row = 7; row >= 0; row--) {
+        printf("%d |", row + 1);
+        for (int col = 0; col < 8; col++) {
+            int idx = row * 8 + col;
+            int color = new->board[idx].color;
+            int goti = new->board[idx].goti;
+
+            if (goti == -1) {
+                printf("   |");
+            } else {
+                printf(" %s |", pieces[color][goti]);
+            }
+        }
+        printf(" %d\n", row + 1);
+        printf("  +---+---+---+---+---+---+---+---+\n");
+    }
+
+    printf("    A   B   C   D   E   F   G   H\n\n");
+
+}
+
+int main() {
+
+    game new=newgame();
+    printboard(&new);
+    return 0;
+}
